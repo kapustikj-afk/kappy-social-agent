@@ -1,0 +1,86 @@
+name: Kappy – jednorazový termín
+
+# Termíny sú v config.yaml → one_off (slovenský čas). Pri zmene termínu sa tento súbor NEMENÍ:
+# workflow sa spúšťa každý utorok a štvrtok vopred a agent sám zistí, či je termín na rade
+# (inak nič neurobí). Facebook naplánuje v Meta na presný čas, Instagram zverejní presne v termíne.
+# Termín 18:30 v iný deň ako utorok/štvrtok spustíš ručne (Run workflow → ostry) pred 18:00.
+on:
+  schedule:
+    # 15:50 UTC = 16:50 v zime / 17:50 v lete; 16:50 UTC = 17:50 v zime / 18:50 v lete.
+    # Aspoň jeden beh je vždy pred 18:30 bratislavského času; druhý beh termín už nájde vybavený.
+    - cron: "50 15 * * 2,4"
+    - cron: "50 16 * * 2,4"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "skuska = nič sa neodošle, ostry = vybaví termín (iba ak LIVE_PUBLISHING=true)"
+        type: choice
+        options: [skuska, ostry]
+        default: skuska
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: kappy-agent
+  cancel-in-progress: false
+
+jobs:
+  once:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Nástroje
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q -r requirements.txt
+          git config user.name "kappy-agent"
+          git config user.email "kappy-agent@users.noreply.github.com"
+      - name: Jednorazový termín
+        env:
+          LIVE_PUBLISHING: ${{ vars.LIVE_PUBLISHING }}
+          STATE_GIT_PUSH: "1"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.mode }}" = "ostry" ]; then
+            python -m agent once --live
+          else
+            python -m agent once
+          fi
+      - name: Uložiť stav
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          bash tools/save_state.sh "agent: stav po termíne"
+      - name: Záloha stavu (push zlyhal)
+        if: always() && hashFiles('state/.push_failed') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: kappy-stav-zaloha-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            state/state.json
+            state/.push_failed
+          include-hidden-files: true
+          retention-days: 90
+          if-no-files-found: error
+      - name: Náhľad skúšky
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nahlad-terminu
+          path: dryrun/
+          if-no-files-found: ignore

@@ -1,0 +1,8 @@
+.work/
+dryrun/
+state/dryrun_state.json
+__pycache__/
+*.pyc
+client_secret*.json
+.env
+state/.push_failed

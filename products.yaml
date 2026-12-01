@@ -1,0 +1,178 @@
+# Katalóg videí pre Facebook a Instagram Kappy. Kľúč = názov súboru v inbox/ bez .mp4.
+# approved: true  -> agent smie video zverejniť
+# approved: false -> agent ho preskočí a upozorní ťa (chýba overený odkaz alebo potvrdenie)
+# paused: true    -> pozastavené; agent ho ticho preskočí (bez upozornení)
+# priority: poradie publikovania (nižšie = skôr). Pravidelné behy: utorok a štvrtok, 1 video za deň.
+# caption: presný schválený popis – použije sa doslova na Facebooku aj Instagrame.
+# url: produktová stránka na Kappy.sk, overená 1. 12. 2026 podľa balenia vo videu (kód, EAN).
+
+K2_FOX_SK:                     # jednorazový termín 3. 12. 2026 18:30 (posunuté z 1. 12.) (config.yaml → one_off)
+  approved: true
+  priority: 1
+  name: K2 FOX
+  full_name: K2 FOX – rozprašovač proti zahmlievaniu okien 150 ml (kód K636)
+  # overené: kód K636, EAN 5906534007421, rozprašovač (ako vo videu)
+  url: https://www.kappy.sk/fox-150-ml-rozprasovac-zabranuje-zahmlievaniu-okien/
+  cover_sec: 16
+  caption: "Zahmlené sklá? Pozri si test K2 FOX na polovici čelného skla. K2 FOX nájdeš na Kappy.sk."
+  yt_title: "K2 FOX: koniec zahmleným sklám"
+  hashtags: [K2, K2FOX, kappy]
+
+K2_DFA_SK:
+  approved: true
+  priority: 2
+  name: K2 DFA-39
+  full_name: DFA-39 50 ml – aditívum proti zamŕzaniu nafty
+  # overené: EAN 5906534000897; vo videu krabička DFA-39 (balenie 50 ml)
+  url: https://www.kappy.sk/dfa-39-50-ml/
+  cover_sec: 2
+  caption: "Mrazy a nafta? Pozri si, ako jednoducho pridáš K2 DFA-39 proti zamŕzaniu nafty do nádrže. K2 DFA-39 nájdeš na Kappy.sk."
+  yt_title: "K2 DFA-39: nafta pripravená na mráz"
+  hashtags: [K2, K2DFA39, kappy]
+
+K2_ALASKA_SK:
+  approved: true
+  priority: 3
+  name: K2 ALASKA MAX
+  full_name: K2 ALASKA (MAX) 700 ml – rozmrazovač skiel (kód K607)
+  # overené: kód K607, EAN 5906534941404; v kategórii Rozmrazovače uvedený ako ALASKA MAX 700 ml,
+  # na produktovej stránke len „K2 ALASKA 700 ml“ – vo videu ALASKA MAX v rozprašovači
+  url: https://www.kappy.sk/k2-alaska-700-ml---rozmrazovac-skiel/
+  cover_sec: 9
+  caption: "Zamrznuté čelné sklo? Pozri si, ako K2 ALASKA MAX rozpúšťa ľad bez škrabania. K2 ALASKA MAX nájdeš na Kappy.sk."
+  yt_title: "K2 ALASKA MAX: rozmrazené sklo bez škrabania"
+  hashtags: [K2, K2ALASKA, kappy]
+
+K2_SIL_SK:
+  approved: false              # POTVRĎ VARIANT: vo videu malá plechovka – pravdepodobne 150 ml
+  paused: true                 # pozastavené na tvoju žiadosť (1. 12. 2026)
+  priority: 4
+  name: K2 SIL
+  full_name: SIL 150 ml – Silicone Spray (silikónový sprej)
+  url: null
+  url_candidate: https://www.kappy.sk/sil-150-aero/     # alternatíva: SIL 300 ml (kód B210N)
+  cover_sec: 3
+  caption: "Gumové tesnenia pred zimou? Pozri si, ako ich ošetríš silikónovým sprejom K2 SIL. K2 SIL nájdeš na Kappy.sk."
+  yt_title: "K2 SIL: starostlivosť o gumové tesnenia"
+  hashtags: [K2, K2SIL, kappy]
+
+K2_TEFRO_SK:
+  approved: true
+  priority: 5
+  name: K2 TEFRO PRO
+  full_name: TEFRO PRO 1L TFR – koncentrát na odstraňovanie nečistôt z ciest (kód D0301)
+  # overené: kód D0301, EAN 5906534022264; vo videu 1 l fľaša TEFRO PRO
+  url: https://www.kappy.sk/tefro-pro-1l--tfr-koncentrat-na-odstranovanie-necistot-z-ciest/
+  cover_sec: 10
+  caption: "Cestná špina na laku? Pozri si, ako ju K2 TEFRO PRO rozpustí a stačí opláchnuť. K2 TEFRO PRO nájdeš na Kappy.sk."
+  yt_title: "K2 TEFRO PRO: cestná špina dole"
+  hashtags: [K2, K2TEFRO, kappy]
+
+K2_LAMP_DOCTOR_SK:
+  approved: true
+  priority: 6
+  name: K2 LAMP DOCTOR
+  full_name: K2 Lamp Doctor 60 g – pasta na renováciu svetlometov (kód L3050)
+  # overené: kód L3050; vo videu pasta + leštiaci kotúč LAMP DOCTOR PAD (K533)
+  url: https://www.kappy.sk/k2-lamp-doctor-60-g---pasta-na-renovaciu-svetlometov/
+  cover_sec: 19.5
+  caption: "Matné, zakalené svetlomety? Pozri si renováciu s K2 LAMP DOCTOR – pred a po. K2 LAMP DOCTOR nájdeš na Kappy.sk."
+  yt_title: "K2 LAMP DOCTOR: svetlá ako nové"
+  hashtags: [K2, K2LAMPDOCTOR, kappy]
+
+K2_Polo_Protectant_FF_SK:
+  approved: true
+  priority: 7
+  name: K2 POLO PROTECTANT Fast & Furious
+  full_name: K2 POLO PROTECTANT Fast & Furious 750 ml – oživovač palubnej dosky (kód FF417)
+  # overené: kód FF417, EAN 5906534023339, matný finiš; vo videu krabica Fast & Furious MATT + rozprašovač
+  url: https://www.kappy.sk/k2-polo-protectant-fast-furious-750ml/
+  cover_sec: 15
+  caption: "Zaprášený palubný panel? Pozri si, ako K2 POLO PROTECTANT Fast & Furious vyčistí kokpit s matným vzhľadom. K2 POLO PROTECTANT nájdeš na Kappy.sk."
+  yt_title: "K2 POLO PROTECTANT: čistý kokpit, matný vzhľad"
+  hashtags: [K2, K2POLO, FastAndFurious, kappy]
+
+K2_VENOX_SK:
+  approved: true
+  priority: 8
+  name: K2 VENOX
+  full_name: VENOX 180g – mliečko na odstránenie škrabancov (kód G050)
+  # overené: kód G050, EAN 5906534007230; vo videu krabica a fľaša VENOX
+  url: https://www.kappy.sk/venox-180g-mliecko-na-odstranenie-skrabancov/
+  cover_sec: 25
+  caption: "Jemné škrabance na laku? Pozri si test K2 VENOX na polovici dielu. K2 VENOX nájdeš na Kappy.sk."
+  yt_title: "K2 VENOX: jemné škrabance preč"
+  hashtags: [K2, K2VENOX, kappy]
+
+K2_APC_SK:
+  approved: true
+  priority: 9
+  name: K2 APC NEUTRAL PRO
+  full_name: APC NEUTRAL PRO 1L – univerzálny čistiaci prostriedok (kód D0001)
+  # overené: kód D0001, EAN 5906534017239; vo videu 1 l fľaša APC NEUTRAL PRO
+  url: https://www.kappy.sk/apc-neutral-pro-1l-univerzalny-cistiaci-prostriedok/
+  cover_sec: 14
+  caption: "Špinavý bezpečnostný pás? Pozri si, ako ho vyčistí K2 APC NEUTRAL PRO s kefkou. K2 APC NEUTRAL PRO nájdeš na Kappy.sk."
+  yt_title: "K2 APC NEUTRAL PRO: čistý bezpečnostný pás"
+  hashtags: [K2, K2APC, kappy]
+
+K2_BONO_SK:
+  approved: true
+  priority: 10
+  name: K2 BONO
+  full_name: BONO 300 – obnovuje, leští a chráni vonkajšie plasty, sprej (kód K150)
+  # overené: kód K150, EAN 5906534000347; vo videu sprej BONO na vonkajšie plasty
+  url: https://www.kappy.sk/bono-300-obnovuje--lesti-a-chrani-vonkajsie-plasty-sprej/
+  cover_sec: 22
+  caption: "Vyblednuté sivé plasty? Pozri si rozdiel pred a po s K2 BONO. K2 BONO nájdeš na Kappy.sk."
+  yt_title: "K2 BONO: plasty ako nové"
+  hashtags: [K2, K2BONO, kappy]
+
+K2_BELA_BLUE__F_f_SK:
+  approved: true
+  priority: 11
+  name: K2 BELA Fast & Furious
+  full_name: K2 BELA NEON BLUE Fast & Furious 1 l – modrá aktívna pena (kód FF0151)
+  # overené: kód FF0151, EAN 5906534023360, 1 l; vo videu modrá pena BELA Fast & Furious
+  url: https://www.kappy.sk/k2-bela-neon-blue-fast-furious-1-l---modra-aktivna-pena--limitovana-edicia-rychlo-a-zbesilo/
+  cover_sec: 16
+  caption: "Umývanie s poriadnou penou? Pozri si modrú aktívnu penu K2 BELA Fast & Furious v akcii. K2 BELA Fast & Furious nájdeš na Kappy.sk."
+  yt_title: "K2 BELA Fast & Furious: modrá aktívna pena"
+  hashtags: [K2, K2BELA, FastAndFurious, kappy]
+
+K2_ROXEL_chain_cleaner_SK:
+  approved: true
+  priority: 12
+  name: K2 ROXEL
+  full_name: K2 Roxel – profesionálny čistič reťaze a prevodov bicykla 1L (kód W916)
+  # overené: kód W916, EAN 5906534023117, 1 l; vo videu fľaša ROXEL
+  url: https://www.kappy.sk/k2-roxel-cistic-retaze-a-pohonu-bicykla-1l/
+  cover_sec: 27
+  caption: "Špinavá reťaz na bicykli? Pozri si, ako ju vyčistí K2 ROXEL. K2 ROXEL nájdeš na Kappy.sk."
+  yt_title: "K2 ROXEL: reťaz ako nová"
+  hashtags: [K2, K2ROXEL, kappy]
+
+K2_MUD_OUT_SK:
+  approved: true
+  priority: 13
+  name: K2 MUD OUT
+  full_name: K2 MUD OUT 1L – tekutý umývací prostriedok na bicykle
+  # overené: uvedený v kategórii Bicykel a motocykel na Kappy.sk; produktová stránka sa pri kontrole
+  # nenačítala (chyba stránky) – pred termínom ju otvor v prehliadači
+  url: https://www.kappy.sk/k2-mud-out-1l-tekuty-umyvaci-prostriedok-na-bicykle-pripraveny-na-akciu/
+  cover_sec: 20
+  caption: "Zablatený bicykel? Pozri si, ako ho K2 MUD OUT umyje do čista. K2 MUD OUT nájdeš na Kappy.sk."
+  yt_title: "K2 MUD OUT: bicykel ako nový"
+  hashtags: [K2, K2MUDOUT, kappy]
+
+K2_TIPSO_SK:
+  approved: false              # K2 TIPSO sa na Kappy.sk nenašiel – bez odkazu sa nezverejní
+  paused: true                 # pozastavené na tvoju žiadosť (1. 12. 2026)
+  priority: 14
+  name: K2 TIPSO
+  full_name: K2 TIPSO – penové tyčinky na detailing
+  url: null
+  cover_sec: 6
+  caption: "Prach v škárach a mriežkach? Pozri si, ako ich vyčistí K2 TIPSO. K2 TIPSO nájdeš na Kappy.sk."
+  yt_title: "K2 TIPSO: dokonalý detail v interiéri"
+  hashtags: [K2, K2TIPSO, kappy]

@@ -1,0 +1,88 @@
+name: Kappy – publikovanie
+
+on:
+  schedule:
+    # utorok a štvrtok 17:40 UTC = 18:40 v zime / 19:40 v lete (Bratislava); GitHub môže beh posunúť o pár minút
+    - cron: "40 17 * * 2,4"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "skuska = nič sa neodošle, ostry = zverejní (iba ak LIVE_PUBLISHING=true)"
+        type: choice
+        options: [skuska, ostry]
+        default: skuska
+
+permissions:
+  contents: write   # uloženie stavu (state/state.json) späť do repozitára
+  issues: write     # upozornenia a týždenný prehľad
+
+concurrency:
+  group: kappy-agent   # nikdy nebežia dva behy naraz → žiadne duplicity
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Nástroje
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q -r requirements.txt
+          git config user.name "kappy-agent"
+          git config user.email "kappy-agent@users.noreply.github.com"
+      - name: Beh agenta
+        env:
+          LIVE_PUBLISHING: ${{ vars.LIVE_PUBLISHING }}
+          STATE_GIT_PUSH: "1"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          METRICOOL_TOKEN: ${{ secrets.METRICOOL_TOKEN }}
+          METRICOOL_USER_ID: ${{ secrets.METRICOOL_USER_ID }}
+          METRICOOL_BLOG_ID: ${{ secrets.METRICOOL_BLOG_ID }}
+          GDRIVE_API_KEY: ${{ secrets.GDRIVE_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.mode }}" = "ostry" ]; then
+            python -m agent run --live
+          else
+            python -m agent run
+          fi
+      - name: Uložiť stav
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          bash tools/save_state.sh "agent: stav po behu"
+      - name: Záloha stavu (push zlyhal)
+        if: always() && hashFiles('state/.push_failed') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: kappy-stav-zaloha-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            state/state.json
+            state/.push_failed
+          include-hidden-files: true
+          retention-days: 90
+          if-no-files-found: error
+      - name: Náhľad skúšky
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nahlad-skusky
+          path: dryrun/
+          if-no-files-found: ignore

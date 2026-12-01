@@ -1,0 +1,74 @@
+name: Kappy – ručné akcie
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "reset = po oprave skúsiť znova, mark-done = zverejnené ručne, status = výpis stavu"
+        type: choice
+        options: [status, reset, mark-done]
+      video:
+        description: "napr. K2_FOX_SK"
+        required: false
+      channel:
+        description: "facebook / instagram / youtube / tiktok"
+        required: false
+      url:
+        description: "odkaz na zverejnené video (iba pri mark-done)"
+        required: false
+
+permissions:
+  contents: write   # uloženie stavu po reset / mark-done
+  issues: write     # blokujúce issue kappy-blokovane, ak sa stav nepodarí uložiť
+
+concurrency:
+  group: kappy-agent
+  cancel-in-progress: false
+
+jobs:
+  act:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Nástroje
+        run: |
+          pip install -q -r requirements.txt
+          git config user.name "kappy-agent"
+          git config user.email "kappy-agent@users.noreply.github.com"
+      - name: Akcia
+        env:
+          LIVE_PUBLISHING: ${{ vars.LIVE_PUBLISHING }}
+          A_ACTION: ${{ inputs.action }}
+          A_VIDEO: ${{ inputs.video }}
+          A_CHANNEL: ${{ inputs.channel }}
+          A_URL: ${{ inputs.url }}
+        run: |
+          case "$A_ACTION" in
+            status)    python -m agent status --live ;;
+            reset)     python -m agent reset "$A_VIDEO" "$A_CHANNEL" --live ;;
+            mark-done) python -m agent mark-done "$A_VIDEO" "$A_CHANNEL" "$A_URL" --live ;;
+            *)         echo "::error::neznáma akcia $A_ACTION"; exit 1 ;;
+          esac
+      # rovnaké záverečné uloženie ako v publish.yml a once.yml:
+      # pri zlyhaní značka → záložný artefakt + blokujúce issue kappy-blokovane + chyba kroku
+      - name: Uložiť stav
+        if: always() && (inputs.action == 'reset' || inputs.action == 'mark-done')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          A_ACTION: ${{ inputs.action }}
+        run: |
+          bash tools/save_state.sh "agent: $A_ACTION"
+      - name: Záloha stavu (push zlyhal)
+        if: always() && hashFiles('state/.push_failed') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: kappy-stav-zaloha-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            state/state.json
+            state/.push_failed
+          include-hidden-files: true
+          retention-days: 90
+          if-no-files-found: error

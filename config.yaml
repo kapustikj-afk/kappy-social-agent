@@ -1,0 +1,70 @@
+# Kappy – agent na publikovanie K2 videí
+# Tento súbor neobsahuje žiadne heslá ani tokeny (tie sú len v GitHub Secrets).
+
+timezone: Europe/Bratislava
+
+shop:
+  # obchod, kam vedú odkazy z videí
+  base_url: https://www.kappy.sk
+  label: Kappy.sk
+
+source:
+  # local = priečinok inbox/ v repozitári (najjednoduchšie pre Facebook a Instagram)
+  # gdrive = zdieľaný priečinok Google Drive (bude potrebný až pre TikTok cez Metricool)
+  type: local
+  gdrive_folder_id: "SEM_VLOZ_ID_PRIECINKA"   # ID z adresy priečinka: drive.google.com/drive/folders/<ID>
+  local_path: inbox
+  suffix: "_SK.mp4"                         # agent berie iba hotové slovenské verzie
+
+schedule:
+  # PRAVIDELNÉ publikovanie: workflow „Kappy – publikovanie" (utorok a štvrtok ~18:40),
+  # každý beh zverejní ďalšie schválené video z fronty podľa priority v products.yaml.
+  # Poistky: najviac 1 video za deň (aj keď je v ten deň jednorazový termín alebo sa beh spustí 2×),
+  # nedokončené video má prednosť pred novým. Videá z one_off nižšie pravidelný beh vynecháva, kým ich termín platí.
+  videos_per_run: 1
+
+# JEDNORAZOVÉ termíny: workflow „Kappy – jednorazový termín". Čas je slovenský (Europe/Bratislava).
+# Facebook: Meta zverejní presne v čase (natívne plánovanie, ak je termín > 10 min a ≤ 29 dní dopredu).
+# Instagram: API plánovanie nemá → agent pripraví video vopred a zverejní ho v zadanom čase.
+one_off:
+  - video: K2_FOX_SK
+    at: "2026-12-03 18:30"   # posunuté z 1. 12. (ostré publikovanie ešte nie je zapnuté)
+    channels: [facebook, instagram]
+    start_before_min: 180    # beh skôr ako 3 h pred termínom nič nerobí
+    max_delay_min: 60        # neskôr ako 60 min po termíne sa nezverejní presne – video sa NEVYNECHÁ,
+                             # pôjde v najbližšom pravidelnom behu (utorok/štvrtok) ako prvé
+
+channels:
+  facebook:
+    enabled: true
+    backend: direct        # Graph API – Reels na Facebook stránke
+  instagram:
+    enabled: true
+    backend: direct        # Graph API – Instagram Reels
+    share_to_feed: true
+  youtube:
+    enabled: false         # zatiaľ vypnuté
+    backend: direct        # YouTube Data API v3 – Shorts
+    privacy: public
+    category_id: "2"       # Autá a vozidlá
+  tiktok:
+    enabled: false         # zatiaľ vypnuté
+    backend: metricool     # metricool = automaticky cez Metricool API, manual = agent pripraví a upozorní ťa
+    privacy: PUBLIC_TO_EVERYONE
+
+publishing:
+  max_attempts: 3              # po 3 neúspešných pokusoch agent prestane skúšať a upozorní ťa
+  instagram_poll_minutes: 5    # Meta odporúča kontrolu 1× za minútu, najviac 5 minút
+  verify_poll_minutes: 15      # ako dlho po zverejnení overovať výsledok v tom istom behu
+  uncertain_wait_minutes: 15   # neistá odpoveď pri zverejnení → nový pokus najskôr po tejto dobe a len ak sa
+                               # potvrdí, že video nevzniklo
+  search_max_pages: 20         # koľko stránok (po 100) prehľadať pri hľadaní už zverejneného videa;
+                               # ak nestačí, agent nezverejní a upozorní (nevie vylúčiť duplicitu)
+
+notifications:
+  github_issues: true          # upozornenia ako GitHub Issue (GitHub ti pošle e-mail)
+  email: true                  # ak sú nastavené SMTP_* secrets, pošle aj e-mail
+
+ai:
+  enabled: true                # pri novom produkte bez popisu pripraví návrh cez Claude API (vyžaduje ANTHROPIC_API_KEY)
+  model: claude-sonnet-5-5

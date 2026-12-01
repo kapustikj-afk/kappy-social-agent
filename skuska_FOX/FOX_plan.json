@@ -1,0 +1,95 @@
+{
+  "facebook": {
+    "kanal": "Facebook Reels (stránka Kappy)",
+    "kroky": [
+      {
+        "POST": "https://graph.facebook.com/v27.0/<META_PAGE_ID>/video_reels",
+        "data": {
+          "upload_phase": "start",
+          "access_token": "***"
+        }
+      },
+      {
+        "POST": "https://rupload.facebook.com/video-upload/v27.0/<video_id>",
+        "headers": {
+          "Authorization": "***",
+          "offset": "0",
+          "file_size": "20708883"
+        },
+        "telo": "K2_FOX_SK.mp4 (20.7 MB)"
+      },
+      {
+        "POST": "https://graph.facebook.com/v27.0/<META_PAGE_ID>/video_reels",
+        "data": {
+          "upload_phase": "finish",
+          "video_id": "<video_id>",
+          "video_state": "SCHEDULED",
+          "description": "Zahmlené sklá? Pozri si test K2 FOX na polovici čelného skla. K2 FOX nájdeš na Kappy.sk.",
+          "access_token": "***",
+          "scheduled_publish_time": "1796146200"
+        }
+      },
+      {
+        "POST": "https://graph.facebook.com/v27.0/<video_id>/thumbnails",
+        "files": {
+          "source": "obalka.jpg (snímka 16 s)"
+        },
+        "data": {
+          "is_preferred": "true"
+        }
+      },
+      {
+        "GET": "https://graph.facebook.com/v27.0/<video_id>?fields=status,permalink_url",
+        "ucel": "overenie zverejnenia"
+      }
+    ],
+    "popis": "Zahmlené sklá? Pozri si test K2 FOX na polovici čelného skla. K2 FOX nájdeš na Kappy.sk.",
+    "obalka": "snímka 16 s, nahraná ako preferovaná obálka (is_preferred=true)",
+    "cas": "Meta zverejní presne v čase (video_state=SCHEDULED)",
+    "odkaz": "https://www.kappy.sk/fox-150-ml-rozprasovac-zabranuje-zahmlievaniu-okien/"
+  },
+  "instagram": {
+    "kanal": "Instagram Reels",
+    "kroky": [
+      {
+        "POST": "https://graph.facebook.com/v27.0/<META_IG_USER_ID>/media",
+        "data": {
+          "media_type": "REELS",
+          "upload_type": "resumable",
+          "caption": "Zahmlené sklá? Pozri si test K2 FOX na polovici čelného skla. K2 FOX nájdeš na Kappy.sk.",
+          "share_to_feed": "true",
+          "thumb_offset": "16000",
+          "access_token": "***"
+        }
+      },
+      {
+        "POST": "https://rupload.facebook.com/ig-api-upload/v27.0/<container_id>",
+        "headers": {
+          "Authorization": "***",
+          "offset": "0",
+          "file_size": "20708883"
+        },
+        "telo": "K2_FOX_SK.mp4 (20.7 MB)"
+      },
+      {
+        "GET": "https://graph.facebook.com/v27.0/<container_id>?fields=status_code",
+        "ucel": "čakať na FINISHED (1×/min)"
+      },
+      {
+        "POST": "https://graph.facebook.com/v27.0/<META_IG_USER_ID>/media_publish",
+        "data": {
+          "creation_id": "<container_id>",
+          "access_token": "***"
+        }
+      },
+      {
+        "GET": "https://graph.facebook.com/v27.0/<media_id>?fields=permalink,media_product_type",
+        "ucel": "overenie zverejnenia"
+      }
+    ],
+    "popis": "Zahmlené sklá? Pozri si test K2 FOX na polovici čelného skla. K2 FOX nájdeš na Kappy.sk.",
+    "obalka": "thumb_offset = 16000 ms (snímka 16 s)",
+    "cas": "kontajner sa pripraví vopred, media_publish presne v termíne",
+    "odkaz": "odkaz v popise Instagramu nie je klikateľný – popis je presne schválený text; produkt: https://www.kappy.sk/fox-150-ml-rozprasovac-zabranuje-zahmlievaniu-okien/ (odporúčame dať do bio profilu)"
+  }
+}
